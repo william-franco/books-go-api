@@ -27,6 +27,13 @@ func TestDBPath_Default(t *testing.T) {
 	}
 }
 
+func TestAdminCredentials_Dev(t *testing.T) {
+	t.Setenv("APP_ENV", "development")
+	if AdminEmail() == "" || AdminPassword() == "" {
+		t.Fatal("expected dev admin defaults")
+	}
+}
+
 func TestJWTSecret_DevelopmentDefault(t *testing.T) {
 	t.Setenv("APP_ENV", "development")
 	t.Setenv("JWT_SECRET", "")

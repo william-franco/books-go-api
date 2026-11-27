@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## 2026-11-27
 
+- Commit: Added admin/client roles, ViaCEP, catalog CRUD and client history.
+  - Breaking: separate admin/client auth; books have price_cents and purchases; ViaCEP on register and GET /address/cep/{cep}; admin seed via ADMIN_EMAIL/PASSWORD.
+
 - Commit: Added Books Go API with SQLite, JWT and library endpoints.
   - Chi REST API with user registration/login (bcrypt + JWT), public book catalog reads, authenticated book creation; SQLite via modernc.org/sqlite; Swagger in development; CORS; Docker/Kiri on port 8091; GitHub Actions CI (test, swagger drift, docker smoke); unit and handler tests; English README.
 

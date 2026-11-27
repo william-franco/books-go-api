@@ -17,11 +17,19 @@ import (
 
 // NewRouter builds the HTTP router.
 func NewRouter(st *store.Store) http.Handler {
-	authSvc := service.NewAuthService(st)
+	adminAuth := service.NewAdminAuthService(st)
+	clientAuth := service.NewClientAuthService(st, nil)
 	booksSvc := service.NewBooksService(st)
+	purchasesSvc := service.NewPurchasesService(st)
+	clientsSvc := service.NewClientsService(st)
+
 	healthH := &HealthHandler{}
-	authH := NewAuthHandler(authSvc)
+	adminAuthH := NewAdminAuthHandler(adminAuth)
+	clientAuthH := NewClientAuthHandler(clientAuth)
+	addressH := NewAddressHandler()
 	booksH := NewBooksHandler(booksSvc)
+	purchasesH := NewPurchasesHandler(purchasesSvc)
+	clientsH := NewClientsHandler(clientsSvc, purchasesSvc)
 
 	r := chi.NewRouter()
 	log := appmiddleware.NewLogger()
@@ -37,15 +45,27 @@ func NewRouter(st *store.Store) http.Handler {
 	}
 
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Post("/auth/register", authH.Register)
-		r.Post("/auth/login", authH.Login)
+		r.Post("/auth/admin/login", adminAuthH.Login)
+		r.Post("/auth/client/register", clientAuthH.Register)
+		r.Post("/auth/client/login", clientAuthH.Login)
+
+		r.Get("/address/cep/{cep}", addressH.GetByCEP)
 
 		r.Get("/books", booksH.List)
 		r.Get("/books/{id}", booksH.GetByID)
 
 		r.Group(func(r chi.Router) {
-			r.Use(appmiddleware.RequireJWT())
+			r.Use(appmiddleware.RequireAdmin())
 			r.Post("/books", booksH.Create)
+			r.Put("/books/{id}", booksH.Update)
+			r.Delete("/books/{id}", booksH.Delete)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(appmiddleware.RequireClient())
+			r.Post("/purchases", purchasesH.Create)
+			r.Get("/clients/me", clientsH.Me)
+			r.Get("/clients/me/purchases", clientsH.MyPurchases)
 		})
 	})
 

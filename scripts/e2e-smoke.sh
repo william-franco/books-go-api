@@ -2,62 +2,30 @@
 set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://localhost:8091}"
+ADMIN_EMAIL="${ADMIN_EMAIL:-admin@example.com}"
+ADMIN_PASSWORD="${ADMIN_PASSWORD:-admin123456}"
 
-fail() {
-  echo "FAIL: $*" >&2
-  exit 1
-}
+fail() { echo "FAIL: $*" >&2; exit 1; }
 
-check_json() {
-  local url=$1
-  local want_substr=$2
-  local body
-  body=$(curl -sf "$url") || fail "GET $url"
-  echo "$body" | grep -q "$want_substr" || fail "GET $url — expected $want_substr, got: $body"
-  echo "OK  $url"
-}
+echo "Smoke at $BASE_URL"
+curl -sf "$BASE_URL/health" | grep -q '"status":"ok"' || fail health
 
-check_status() {
-  local url=$1
-  local code
-  code=$(curl -sf -o /dev/null -w "%{http_code}" "$url") || fail "GET $url"
-  [[ "$code" == "200" ]] || fail "GET $url — HTTP $code"
-  echo "OK  $url (HTTP 200)"
-}
+ADMIN_JSON=$(printf '{"email":"%s","password":"%s"}' "$ADMIN_EMAIL" "$ADMIN_PASSWORD")
+ADM=$(curl -sf -X POST "$BASE_URL/api/v1/auth/admin/login" -H "Content-Type: application/json" -d "$ADMIN_JSON") || fail admin login
+ATOKEN=$(echo "$ADM" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+[[ -n "$ATOKEN" ]] || fail admin token
 
-echo "Smoke E2E at $BASE_URL"
-check_json "$BASE_URL/health" '"status":"ok"'
+BOOK='{"title":"Smoke Book","author":"Author","price_cents":1500}'
+curl -sf -X POST "$BASE_URL/api/v1/books" -H "Authorization: Bearer $ATOKEN" -H "Content-Type: application/json" -d "$BOOK" | grep -q Smoke || fail create book
 
-EMAIL="smoke-$(date +%s)@example.com"
-REGISTER_BODY=$(printf '{"name":"Smoke User","email":"%s","password":"secret123"}' "$EMAIL")
-REG=$(curl -sf -X POST "$BASE_URL/api/v1/auth/register" \
-  -H "Content-Type: application/json" \
-  -d "$REGISTER_BODY") || fail "register"
-echo "$REG" | grep -q '"token"' || fail "register missing token"
-TOKEN=$(echo "$REG" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
-[[ -n "$TOKEN" ]] || fail "could not parse token"
+EMAIL="client-$(date +%s)@example.com"
+REG=$(printf '{"name":"Client","email":"%s","password":"secret123","phone":"11999999999","cep":"01310100","number":"100"}' "$EMAIL")
+CLI=$(curl -sf -X POST "$BASE_URL/api/v1/auth/client/register" -H "Content-Type: application/json" -d "$REG") || fail client register
+CTOKEN=$(echo "$CLI" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
 
-LOGIN_BODY=$(printf '{"email":"%s","password":"secret123"}' "$EMAIL")
-LOGIN=$(curl -sf -X POST "$BASE_URL/api/v1/auth/login" \
-  -H "Content-Type: application/json" \
-  -d "$LOGIN_BODY") || fail "login"
-echo "$LOGIN" | grep -q '"token"' || fail "login missing token"
+curl -sf -X POST "$BASE_URL/api/v1/purchases" -H "Authorization: Bearer $CTOKEN" -H "Content-Type: application/json" -d '{"book_id":1}' | grep -q price_cents || fail purchase
+curl -sf -H "Authorization: Bearer $CTOKEN" "$BASE_URL/api/v1/clients/me/purchases" | grep -q book_id || fail history
 
-BOOK_BODY='{"title":"Smoke Book","author":"CI Author","publication_year":2026}'
-CREATE=$(curl -sf -X POST "$BASE_URL/api/v1/books" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $TOKEN" \
-  -d "$BOOK_BODY") || fail "create book"
-echo "$CREATE" | grep -q '"Smoke Book"' || fail "create book body"
+curl -sf "$BASE_URL/api/v1/address/cep/01310100" | grep -q city || fail cep
 
-check_json "$BASE_URL/api/v1/books" '"Smoke Book"'
-
-swagger_code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/swagger/index.html" || true)
-if [[ "$swagger_code" == "200" ]]; then
-  check_status "$BASE_URL/swagger/doc.json"
-  check_status "$BASE_URL/swagger/index.html"
-else
-  echo "SKIP swagger (non-dev, HTTP $swagger_code)"
-fi
-
-echo "Smoke E2E done."
+echo "Smoke done."

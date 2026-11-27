@@ -1,13 +1,13 @@
 # Books Go API
 
-Library REST API: SQLite catalog, public read access, JWT-protected book creation, user registration/login, Swagger in development, and local or container execution via **Kiri**.
+Library REST API with **admin** catalog management, **client** purchases (`price_cents`), ViaCEP address lookup, and separate JWT roles. SQLite, Swagger in development, Docker/Kiri on port **8091**.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Run Project
 
 ```bash
-APP_ENV=development JWT_SECRET=dev go run ./cmd/api
+APP_ENV=development JWT_SECRET=dev ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=admin123456 go run ./cmd/api
 ```
 
 Default port is `8080`. SQLite file defaults to `./data/books.db` (`DB_PATH`).
@@ -19,11 +19,16 @@ For Swagger UI and permissive CORS locally, set `APP_ENV=development`. Without i
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/health` | — | Liveness |
-| POST | `/auth/register` | public | `name`, `email`, `password` |
-| POST | `/auth/login` | public | Returns JWT |
-| GET | `/books` | public | List (`limit`, `offset`) |
-| GET | `/books/{id}` | public | Detail |
-| POST | `/books` | Bearer JWT | Create book |
+| POST | `/auth/admin/login` | public | Admin JWT (`role=admin`) |
+| POST | `/auth/client/register` | public | Client + CEP (ViaCEP) |
+| POST | `/auth/client/login` | public | Client JWT |
+| GET | `/address/cep/{cep}` | public | ViaCEP proxy |
+| GET | `/books`, `/books/{id}` | public | Catalog with `price_cents` |
+| POST/PUT/DELETE | `/books` | admin | CRUD |
+| POST | `/purchases` | client | Buy by `book_id` |
+| GET | `/clients/me`, `/clients/me/purchases` | client | Profile + history |
+
+**Breaking:** legacy `/auth/register` and `/auth/login` removed. Delete old SQLite files after upgrade.
 
 ## Environment
 
@@ -33,6 +38,7 @@ For Swagger UI and permissive CORS locally, set `APP_ENV=development`. Without i
 | `APP_ENV` | `development` enables Swagger and permissive CORS |
 | `DB_PATH` | SQLite path (default `./data/books.db`) |
 | `JWT_SECRET` | Required in production; dev default only when `APP_ENV=development` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Bootstrap admin account on startup |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated when not in development |
 | `LOG_FORMAT` | `json` or `text` |
 

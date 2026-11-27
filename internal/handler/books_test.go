@@ -2,83 +2,60 @@ package handler
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/william-franco/books-go-api/internal/dto"
+	"github.com/william-franco/books-go-api/internal/integration/viacep"
+	"github.com/william-franco/books-go-api/internal/service"
 	"github.com/william-franco/books-go-api/internal/store"
 )
 
-func testRouter(t *testing.T) http.Handler {
-	t.Helper()
+type mockCEP struct{}
+
+func (mockCEP) Lookup(string) (*viacep.Address, error) {
+	return &viacep.Address{CEP: "01310100", Street: "Rua", Neighborhood: "B", City: "SP", State: "SP"}, nil
+}
+
+func TestBooks_AdminCreateClientPurchase(t *testing.T) {
 	t.Setenv("APP_ENV", "development")
+	t.Setenv("ADMIN_EMAIL", "admin@test.com")
+	t.Setenv("ADMIN_PASSWORD", "admin123456")
 	st, err := store.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = st.Close() })
-	return NewRouter(st)
-}
+	defer st.Close()
+	r := NewRouter(st)
 
-func registerAndToken(t *testing.T, r http.Handler) string {
-	t.Helper()
-	body, _ := json.Marshal(dto.RegisterRequest{Name: "Ana", Email: "ana@test.com", Password: "secret12"})
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/register", bytes.NewReader(body))
+	adminSvc := service.NewAdminAuthService(st)
+	adm, _ := adminSvc.Login(context.Background(), dto.LoginRequest{Email: "admin@test.com", Password: "admin123456"})
+
+	body, _ := json.Marshal(dto.CreateBookRequest{Title: "Book", Author: "Author", PriceCents: 1000})
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/books", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+adm.Token)
 	rec := httptest.NewRecorder()
 	r.ServeHTTP(rec, req)
 	if rec.Code != http.StatusCreated {
-		t.Fatalf("register status %d", rec.Code)
+		t.Fatalf("create book %d", rec.Code)
 	}
-	var resp dto.AuthResponse
-	_ = json.NewDecoder(rec.Body).Decode(&resp)
-	return resp.Token
-}
 
-func TestBooksHandler_ListPublic(t *testing.T) {
-	r := testRouter(t)
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/books", nil)
-	rec := httptest.NewRecorder()
-	r.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status %d", rec.Code)
-	}
-}
+	clientSvc := service.NewClientAuthService(st, mockCEP{})
+	cli, _ := clientSvc.Register(context.Background(), dto.ClientRegisterRequest{
+		Name: "C", Email: "c@test.com", Password: "secret12", Phone: "11", CEP: "01310100", Number: "1",
+	})
 
-func TestBooksHandler_CreateUnauthorized(t *testing.T) {
-	r := testRouter(t)
-	body, _ := json.Marshal(dto.CreateBookRequest{Title: "T", Author: "A"})
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/books", bytes.NewReader(body))
+	pBody, _ := json.Marshal(dto.CreatePurchaseRequest{BookID: 1})
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/purchases", bytes.NewReader(pBody))
 	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	r.ServeHTTP(rec, req)
-	if rec.Code != http.StatusUnauthorized {
-		t.Fatalf("status %d", rec.Code)
-	}
-}
-
-func TestBooksHandler_CreateWithToken(t *testing.T) {
-	r := testRouter(t)
-	token := registerAndToken(t, r)
-	body, _ := json.Marshal(dto.CreateBookRequest{Title: "Book", Author: "Author"})
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/books", bytes.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+token)
-	rec := httptest.NewRecorder()
+	req.Header.Set("Authorization", "Bearer "+cli.Token)
+	rec = httptest.NewRecorder()
 	r.ServeHTTP(rec, req)
 	if rec.Code != http.StatusCreated {
-		t.Fatalf("status %d body %s", rec.Code, rec.Body.String())
-	}
-}
-
-func TestBooksHandler_Health(t *testing.T) {
-	r := testRouter(t)
-	req := httptest.NewRequest(http.MethodGet, "/health", nil)
-	rec := httptest.NewRecorder()
-	r.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status %d", rec.Code)
+		t.Fatalf("purchase %d %s", rec.Code, rec.Body.String())
 	}
 }

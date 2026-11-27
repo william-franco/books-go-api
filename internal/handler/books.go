@@ -86,7 +86,7 @@ func (h *BooksHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 // @Failure      401   {object}  dto.ErrorResponse
 // @Router       /books [post]
 func (h *BooksHandler) Create(w http.ResponseWriter, r *http.Request) {
-	userID, ok := appmiddleware.UserIDFromContext(r.Context())
+	adminID, ok := appmiddleware.AdminIDFromContext(r.Context())
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		return
@@ -96,7 +96,7 @@ func (h *BooksHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid json")
 		return
 	}
-	resp, err := h.svc.Create(r.Context(), userID, req)
+	resp, err := h.svc.Create(r.Context(), adminID, req)
 	if err != nil {
 		if errors.Is(err, service.ErrInvalidInput) {
 			writeError(w, http.StatusBadRequest, "invalid input")
@@ -108,8 +108,65 @@ func (h *BooksHandler) Create(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, resp)
 }
 
-func writeJSON(w http.ResponseWriter, code int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(v)
+// Update handles PUT /api/v1/books/{id}.
+//
+// @Summary      Update book
+// @Tags         books
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id    path  int  true  "Book ID"
+// @Param        body  body  dto.UpdateBookRequest  true  "Book"
+// @Success      200   {object}  dto.BookResponse
+// @Router       /books/{id} [put]
+func (h *BooksHandler) Update(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusBadRequest, "invalid id")
+		return
+	}
+	var req dto.UpdateBookRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid json")
+		return
+	}
+	resp, err := h.svc.Update(r.Context(), id, req)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "book not found")
+			return
+		}
+		if errors.Is(err, service.ErrInvalidInput) {
+			writeError(w, http.StatusBadRequest, "invalid input")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+// Delete handles DELETE /api/v1/books/{id}.
+//
+// @Summary      Delete book
+// @Tags         books
+// @Security     BearerAuth
+// @Param        id  path  int  true  "Book ID"
+// @Success      204
+// @Router       /books/{id} [delete]
+func (h *BooksHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusBadRequest, "invalid id")
+		return
+	}
+	if err := h.svc.Delete(r.Context(), id); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "book not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

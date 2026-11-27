@@ -1,7 +1,25 @@
 basePath: /api/v1
 definitions:
+  github_com_william-franco_books-go-api_internal_dto.AddressResponse:
+    properties:
+      cep:
+        example: "01310100"
+        type: string
+      city:
+        type: string
+      neighborhood:
+        type: string
+      state:
+        example: SP
+        type: string
+      street:
+        type: string
+    type: object
   github_com_william-franco_books-go-api_internal_dto.AuthResponse:
     properties:
+      role:
+        example: client
+        type: string
       token:
         type: string
       user:
@@ -24,12 +42,14 @@ definitions:
         type: string
       created_at:
         type: string
-      created_by_user_id:
+      created_by_admin_id:
         type: integer
       edition:
         type: string
       id:
         example: 1
+        type: integer
+      price_cents:
         type: integer
       publication_year:
         type: integer
@@ -40,6 +60,57 @@ definitions:
       updated_at:
         type: string
     type: object
+  github_com_william-franco_books-go-api_internal_dto.ClientProfileResponse:
+    properties:
+      cep:
+        type: string
+      city:
+        type: string
+      complement:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      neighborhood:
+        type: string
+      number:
+        type: string
+      phone:
+        type: string
+      state:
+        type: string
+      street:
+        type: string
+    type: object
+  github_com_william-franco_books-go-api_internal_dto.ClientRegisterRequest:
+    properties:
+      cep:
+        example: "01310100"
+        type: string
+      complement:
+        example: Apto 12
+        type: string
+      email:
+        example: ana@example.com
+        type: string
+      name:
+        example: Ana Silva
+        type: string
+      number:
+        example: "100"
+        type: string
+      password:
+        example: secret123
+        type: string
+      phone:
+        example: "+5511999999999"
+        type: string
+    type: object
   github_com_william-franco_books-go-api_internal_dto.CreateBookRequest:
     properties:
       author:
@@ -48,6 +119,9 @@ definitions:
       edition:
         example: 1st
         type: string
+      price_cents:
+        example: 2990
+        type: integer
       publication_year:
         example: 1899
         type: integer
@@ -57,6 +131,12 @@ definitions:
       title:
         example: Dom Casmurro
         type: string
+    type: object
+  github_com_william-franco_books-go-api_internal_dto.CreatePurchaseRequest:
+    properties:
+      book_id:
+        example: 1
+        type: integer
     type: object
   github_com_william-franco_books-go-api_internal_dto.ErrorResponse:
     properties:
@@ -79,16 +159,41 @@ definitions:
         example: secret123
         type: string
     type: object
-  github_com_william-franco_books-go-api_internal_dto.RegisterRequest:
+  github_com_william-franco_books-go-api_internal_dto.PurchaseListResponse:
     properties:
-      email:
-        example: ana@example.com
+      items:
+        items:
+          $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.PurchaseResponse'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+    type: object
+  github_com_william-franco_books-go-api_internal_dto.PurchaseResponse:
+    properties:
+      book_id:
+        type: integer
+      id:
+        type: integer
+      price_cents:
+        type: integer
+      purchased_at:
         type: string
-      name:
-        example: Ana Silva
+    type: object
+  github_com_william-franco_books-go-api_internal_dto.UpdateBookRequest:
+    properties:
+      author:
         type: string
-      password:
-        example: secret123
+      edition:
+        type: string
+      price_cents:
+        type: integer
+      publication_year:
+        type: integer
+      publisher:
+        type: string
+      title:
         type: string
     type: object
   github_com_william-franco_books-go-api_internal_dto.UserProfile:
@@ -120,11 +225,32 @@ info:
   title: Books Go API
   version: "1.0"
 paths:
-  /auth/login:
+  /address/cep/{cep}:
+    get:
+      parameters:
+      - description: CEP
+        in: path
+        name: cep
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.AddressResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse'
+      summary: Lookup address by CEP
+      tags:
+      - address
+  /auth/admin/login:
     post:
       consumes:
       - application/json
-      description: Authenticate and receive JWT
       parameters:
       - description: Credentials
         in: body
@@ -139,29 +265,45 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.AuthResponse'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse'
-      summary: Login
+      summary: Admin login
       tags:
       - auth
-  /auth/register:
+  /auth/client/login:
     post:
       consumes:
       - application/json
-      description: Create account with name, email and password
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.AuthResponse'
+      summary: Client login
+      tags:
+      - auth
+  /auth/client/register:
+    post:
+      consumes:
+      - application/json
       parameters:
       - description: Registration
         in: body
         name: body
         required: true
         schema:
-          $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.RegisterRequest'
+          $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ClientRegisterRequest'
       produces:
       - application/json
       responses:
@@ -169,15 +311,7 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.AuthResponse'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse'
-      summary: Register user
+      summary: Client register
       tags:
       - auth
   /books:
@@ -236,6 +370,21 @@ paths:
       tags:
       - books
   /books/{id}:
+    delete:
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Delete book
+      tags:
+      - books
     get:
       parameters:
       - description: Book ID
@@ -257,6 +406,61 @@ paths:
       summary: Get book by ID
       tags:
       - books
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Book
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.UpdateBookRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.BookResponse'
+      security:
+      - BearerAuth: []
+      summary: Update book
+      tags:
+      - books
+  /clients/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.ClientProfileResponse'
+      security:
+      - BearerAuth: []
+      summary: Client profile
+      tags:
+      - clients
+  /clients/me/purchases:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.PurchaseListResponse'
+      security:
+      - BearerAuth: []
+      summary: Purchase history
+      tags:
+      - clients
   /health:
     get:
       description: Returns API health status
@@ -270,6 +474,29 @@ paths:
       summary: Liveness check
       tags:
       - health
+  /purchases:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Purchase
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.CreatePurchaseRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_william-franco_books-go-api_internal_dto.PurchaseResponse'
+      security:
+      - BearerAuth: []
+      summary: Buy a book
+      tags:
+      - purchases
 securityDefinitions:
   BearerAuth:
     description: Type "Bearer" followed by a space and JWT token.

@@ -49,6 +49,8 @@ jobs:
             -e APP_ENV=development \
             -e LOG_FORMAT=json \
             -e JWT_SECRET=ci-secret \
+            -e ADMIN_EMAIL=admin@ci.test \
+            -e ADMIN_PASSWORD=ciadmin123456 \
             -e DB_PATH=/tmp/books.db \
             --name books-go-api-ci books-go-api:ci
           for i in $(seq 1 30); do
@@ -60,3 +62,5 @@ jobs:
           docker stop books-go-api-ci
         env:
           BASE_URL: http://localhost:8091
+          ADMIN_EMAIL: admin@ci.test
+          ADMIN_PASSWORD: ciadmin123456
