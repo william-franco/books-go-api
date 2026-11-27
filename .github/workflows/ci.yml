@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test ./... -race -count=1
+
+  swagger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+      - run: go install github.com/swaggo/swag/cmd/swag@latest
+      - run: swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal
+      - run: git diff --exit-code docs/
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t books-go-api:ci .
+      - run: |
+          docker run -d --rm -p 8091:8080 \
+            -e APP_ENV=development \
+            -e LOG_FORMAT=json \
+            -e JWT_SECRET=ci-secret \
+            -e DB_PATH=/tmp/books.db \
+            --name books-go-api-ci books-go-api:ci
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8091/health && break
+            sleep 1
+          done
+          curl -sf http://localhost:8091/health
+          bash scripts/e2e-smoke.sh
+          docker stop books-go-api-ci
+        env:
+          BASE_URL: http://localhost:8091

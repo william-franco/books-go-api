@@ -1,6 +1,91 @@
 # Books Go API
 
-Lorem ipsum.
+Library REST API: SQLite catalog, public read access, JWT-protected book creation, user registration/login, Swagger in development, and local or container execution via **Kiri**.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Run Project
+
+```bash
+APP_ENV=development JWT_SECRET=dev go run ./cmd/api
+```
+
+Default port is `8080`. SQLite file defaults to `./data/books.db` (`DB_PATH`).
+
+For Swagger UI and permissive CORS locally, set `APP_ENV=development`. Without it, the server behaves like production (no `/swagger` routes; `JWT_SECRET` is required).
+
+## API (`/api/v1`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/health` | — | Liveness |
+| POST | `/auth/register` | public | `name`, `email`, `password` |
+| POST | `/auth/login` | public | Returns JWT |
+| GET | `/books` | public | List (`limit`, `offset`) |
+| GET | `/books/{id}` | public | Detail |
+| POST | `/books` | Bearer JWT | Create book |
+
+## Environment
+
+| Variable | Notes |
+|----------|--------|
+| `PORT` | HTTP port (default `8080`) |
+| `APP_ENV` | `development` enables Swagger and permissive CORS |
+| `DB_PATH` | SQLite path (default `./data/books.db`) |
+| `JWT_SECRET` | Required in production; dev default only when `APP_ENV=development` |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated when not in development |
+| `LOG_FORMAT` | `json` or `text` |
+
+## Unit tests
+
+```bash
+go test ./... -race -count=1
+# or
+make test
+```
+
+## Swagger
+
+Swagger **HTTP routes** (`/swagger/*`) are registered only when `APP_ENV=development`. Generated files under `docs/` are versioned for CI.
+
+```bash
+go install github.com/swaggo/swag/cmd/swag@latest
+make swagger
+```
+
+| Resource | URL when `APP_ENV=development` (compose :8091) |
+|----------|-----------------------------------------------|
+| Swagger UI | http://localhost:8091/swagger/index.html |
+| OpenAPI JSON | http://localhost:8091/swagger/doc.json |
+
+## Run with Kiri (Docker)
+
+```bash
+kiri compose build
+kiri compose up -d
+```
+
+Equivalent:
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+Host port **8091** → container `8080`. SQLite data is stored in the `books_sqlite` volume (`DB_PATH=/data/books.db`).
+
+`make docker-build` builds `books-go-api:local`.
+
+## CI (GitHub Actions)
+
+Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml): **test**, **swagger drift**, **docker** + smoke (`scripts/e2e-smoke.sh`).
+
+## Smoke test (E2E)
+
+```bash
+make smoke
+# BASE_URL=http://localhost:8080 make smoke   # when using go run only
+```
 
 ## Commits
 
