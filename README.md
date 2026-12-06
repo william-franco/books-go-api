@@ -93,6 +93,94 @@ make smoke
 # BASE_URL=http://localhost:8080 make smoke   # when using go run only
 ```
 
+## Structure
+
+```mermaid
+flowchart TB
+  subgraph common["internal/common"]
+    Router[router.New]
+    DB[database.Open]
+    MW[middleware]
+    Router --> MW
+    Router --> DB
+  end
+  Router --> HealthH[health.handler]
+  Router --> AuthH[auth.handler]
+  Router --> AddressH[address.handler]
+  Router --> BooksH[books.handler]
+  Router --> PurchasesH[purchases.handler]
+  Router --> ClientsH[clients.handler]
+  AuthH --> AuthSvc[auth.service]
+  AuthSvc --> AuthRepo[auth.repository]
+  BooksH --> BooksSvc[books.service]
+  BooksSvc --> BooksRepo[books.repository]
+  PurchasesH --> PurchasesSvc[purchases.service]
+  PurchasesSvc --> PurchasesRepo[purchases.repository]
+  PurchasesSvc --> BooksRepo
+  ClientsH --> ClientsSvc[clients.service]
+  ClientsSvc --> AuthRepo
+  AuthRepo --> SQLite[(SQLite)]
+  BooksRepo --> SQLite
+  PurchasesRepo --> SQLite
+```
+
+## Stack
+
+| Technology | Version |
+|------------|---------|
+| Go | 1.23 |
+| Chi | v5.2.1 |
+| go-chi/cors | v1.2.1 |
+| golang-jwt/jwt | v5.2.2 |
+| modernc.org/sqlite | v1.34.5 |
+| Swag | v1.16.4 |
+| http-swagger v2 | v2.0.2 |
+| Compose host port | 8091 |
+
+## Architecture
+
+Feature-first MVC: HTTP handlers are thin controllers; services hold use cases; repositories execute SQL against SQLite via `internal/common/database`. DTOs and domain models live per feature under `internal/features/*/`. Shared config, middleware, ViaCEP client, HTTP helpers, and router wiring sit in `internal/common/`.
+
+```
+internal/
+├── common/
+│   ├── config/
+│   ├── database/
+│   ├── httputil/
+│   ├── integration/viacep/
+│   ├── middleware/
+│   └── router/
+└── features/
+    ├── address/
+    │   ├── dto/
+    │   └── handler/
+    ├── auth/
+    │   ├── dto/
+    │   ├── handler/
+    │   ├── model/
+    │   ├── repository/
+    │   └── service/
+    ├── books/
+    │   ├── dto/
+    │   ├── handler/
+    │   ├── model/
+    │   ├── repository/
+    │   └── service/
+    ├── clients/
+    │   ├── dto/
+    │   ├── handler/
+    │   └── service/
+    ├── health/
+    │   ├── dto/
+    │   └── handler/
+    └── purchases/
+        ├── dto/
+        ├── handler/
+        ├── model/
+        ├── repository/
+        └── service/
+```
+
 ## Commits
 
 ```

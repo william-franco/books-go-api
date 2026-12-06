@@ -45,13 +45,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.AddressResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_address_dto.AddressResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -76,7 +76,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.LoginRequest"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.LoginRequest"
                         }
                     }
                 ],
@@ -84,13 +84,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.AuthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.AuthResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -115,7 +115,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.LoginRequest"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.LoginRequest"
                         }
                     }
                 ],
@@ -123,7 +123,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.AuthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.AuthResponse"
                         }
                     }
                 }
@@ -148,7 +148,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ClientRegisterRequest"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.ClientRegisterRequest"
                         }
                     }
                 ],
@@ -156,7 +156,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.AuthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.AuthResponse"
                         }
                     }
                 }
@@ -192,7 +192,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.BookListResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.BookListResponse"
                         }
                     }
                 }
@@ -221,7 +221,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.CreateBookRequest"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.CreateBookRequest"
                         }
                     }
                 ],
@@ -229,19 +229,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.BookResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.BookResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_common_httputil.ErrorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -269,13 +269,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.BookResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.BookResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ErrorResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_common_httputil.ErrorResponse"
                         }
                     }
                 }
@@ -310,7 +310,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.UpdateBookRequest"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.UpdateBookRequest"
                         }
                     }
                 ],
@@ -318,7 +318,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.BookResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.BookResponse"
                         }
                     }
                 }
@@ -367,7 +367,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.ClientProfileResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_clients_dto.ClientProfileResponse"
                         }
                     }
                 }
@@ -391,7 +391,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.PurchaseListResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_purchases_dto.PurchaseListResponse"
                         }
                     }
                 }
@@ -411,7 +411,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.HealthResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_health_dto.HealthResponse"
                         }
                     }
                 }
@@ -441,7 +441,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.CreatePurchaseRequest"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_purchases_dto.CreatePurchaseRequest"
                         }
                     }
                 ],
@@ -449,7 +449,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.PurchaseResponse"
+                            "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_purchases_dto.PurchaseResponse"
                         }
                     }
                 }
@@ -457,7 +457,16 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_william-franco_books-go-api_internal_dto.AddressResponse": {
+        "github_com_william-franco_books-go-api_internal_common_httputil.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "invalid request"
+                }
+            }
+        },
+        "github_com_william-franco_books-go-api_internal_features_address_dto.AddressResponse": {
             "type": "object",
             "properties": {
                 "cep": {
@@ -479,7 +488,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.AuthResponse": {
+        "github_com_william-franco_books-go-api_internal_features_auth_dto.AuthResponse": {
             "type": "object",
             "properties": {
                 "role": {
@@ -490,17 +499,84 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "user": {
-                    "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.UserProfile"
+                    "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_auth_dto.UserProfile"
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.BookListResponse": {
+        "github_com_william-franco_books-go-api_internal_features_auth_dto.ClientRegisterRequest": {
+            "type": "object",
+            "properties": {
+                "cep": {
+                    "type": "string",
+                    "example": "01310100"
+                },
+                "complement": {
+                    "type": "string",
+                    "example": "Apto 12"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "ana@example.com"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Ana Silva"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "100"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "secret123"
+                },
+                "phone": {
+                    "type": "string",
+                    "example": "+5511999999999"
+                }
+            }
+        },
+        "github_com_william-franco_books-go-api_internal_features_auth_dto.LoginRequest": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "ana@example.com"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "secret123"
+                }
+            }
+        },
+        "github_com_william-franco_books-go-api_internal_features_auth_dto.UserProfile": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "ana@example.com"
+                },
+                "id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Ana Silva"
+                }
+            }
+        },
+        "github_com_william-franco_books-go-api_internal_features_books_dto.BookListResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.BookResponse"
+                        "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_books_dto.BookResponse"
                     }
                 },
                 "limit": {
@@ -511,7 +587,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.BookResponse": {
+        "github_com_william-franco_books-go-api_internal_features_books_dto.BookResponse": {
             "type": "object",
             "properties": {
                 "author": {
@@ -547,7 +623,59 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.ClientProfileResponse": {
+        "github_com_william-franco_books-go-api_internal_features_books_dto.CreateBookRequest": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "type": "string",
+                    "example": "Machado de Assis"
+                },
+                "edition": {
+                    "type": "string",
+                    "example": "1st"
+                },
+                "price_cents": {
+                    "type": "integer",
+                    "example": 2990
+                },
+                "publication_year": {
+                    "type": "integer",
+                    "example": 1899
+                },
+                "publisher": {
+                    "type": "string",
+                    "example": "Garnier"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "Dom Casmurro"
+                }
+            }
+        },
+        "github_com_william-franco_books-go-api_internal_features_books_dto.UpdateBookRequest": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "type": "string"
+                },
+                "edition": {
+                    "type": "string"
+                },
+                "price_cents": {
+                    "type": "integer"
+                },
+                "publication_year": {
+                    "type": "integer"
+                },
+                "publisher": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_william-franco_books-go-api_internal_features_clients_dto.ClientProfileResponse": {
             "type": "object",
             "properties": {
                 "cep": {
@@ -588,87 +716,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.ClientRegisterRequest": {
-            "type": "object",
-            "properties": {
-                "cep": {
-                    "type": "string",
-                    "example": "01310100"
-                },
-                "complement": {
-                    "type": "string",
-                    "example": "Apto 12"
-                },
-                "email": {
-                    "type": "string",
-                    "example": "ana@example.com"
-                },
-                "name": {
-                    "type": "string",
-                    "example": "Ana Silva"
-                },
-                "number": {
-                    "type": "string",
-                    "example": "100"
-                },
-                "password": {
-                    "type": "string",
-                    "example": "secret123"
-                },
-                "phone": {
-                    "type": "string",
-                    "example": "+5511999999999"
-                }
-            }
-        },
-        "github_com_william-franco_books-go-api_internal_dto.CreateBookRequest": {
-            "type": "object",
-            "properties": {
-                "author": {
-                    "type": "string",
-                    "example": "Machado de Assis"
-                },
-                "edition": {
-                    "type": "string",
-                    "example": "1st"
-                },
-                "price_cents": {
-                    "type": "integer",
-                    "example": 2990
-                },
-                "publication_year": {
-                    "type": "integer",
-                    "example": 1899
-                },
-                "publisher": {
-                    "type": "string",
-                    "example": "Garnier"
-                },
-                "title": {
-                    "type": "string",
-                    "example": "Dom Casmurro"
-                }
-            }
-        },
-        "github_com_william-franco_books-go-api_internal_dto.CreatePurchaseRequest": {
-            "type": "object",
-            "properties": {
-                "book_id": {
-                    "type": "integer",
-                    "example": 1
-                }
-            }
-        },
-        "github_com_william-franco_books-go-api_internal_dto.ErrorResponse": {
-            "type": "object",
-            "properties": {
-                "error": {
-                    "type": "string",
-                    "example": "invalid request"
-                }
-            }
-        },
-        "github_com_william-franco_books-go-api_internal_dto.HealthResponse": {
+        "github_com_william-franco_books-go-api_internal_features_health_dto.HealthResponse": {
             "type": "object",
             "properties": {
                 "status": {
@@ -677,26 +725,22 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.LoginRequest": {
+        "github_com_william-franco_books-go-api_internal_features_purchases_dto.CreatePurchaseRequest": {
             "type": "object",
             "properties": {
-                "email": {
-                    "type": "string",
-                    "example": "ana@example.com"
-                },
-                "password": {
-                    "type": "string",
-                    "example": "secret123"
+                "book_id": {
+                    "type": "integer",
+                    "example": 1
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.PurchaseListResponse": {
+        "github_com_william-franco_books-go-api_internal_features_purchases_dto.PurchaseListResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_dto.PurchaseResponse"
+                        "$ref": "#/definitions/github_com_william-franco_books-go-api_internal_features_purchases_dto.PurchaseResponse"
                     }
                 },
                 "limit": {
@@ -707,7 +751,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_william-franco_books-go-api_internal_dto.PurchaseResponse": {
+        "github_com_william-franco_books-go-api_internal_features_purchases_dto.PurchaseResponse": {
             "type": "object",
             "properties": {
                 "book_id": {
@@ -721,50 +765,6 @@ const docTemplate = `{
                 },
                 "purchased_at": {
                     "type": "string"
-                }
-            }
-        },
-        "github_com_william-franco_books-go-api_internal_dto.UpdateBookRequest": {
-            "type": "object",
-            "properties": {
-                "author": {
-                    "type": "string"
-                },
-                "edition": {
-                    "type": "string"
-                },
-                "price_cents": {
-                    "type": "integer"
-                },
-                "publication_year": {
-                    "type": "integer"
-                },
-                "publisher": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "github_com_william-franco_books-go-api_internal_dto.UserProfile": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string",
-                    "example": "2026-01-01T00:00:00Z"
-                },
-                "email": {
-                    "type": "string",
-                    "example": "ana@example.com"
-                },
-                "id": {
-                    "type": "integer",
-                    "example": 1
-                },
-                "name": {
-                    "type": "string",
-                    "example": "Ana Silva"
                 }
             }
         }
